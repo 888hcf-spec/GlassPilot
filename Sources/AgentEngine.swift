@@ -586,7 +586,7 @@ final class AgentEngine: ObservableObject {
         timerTask = Task { [weak self] in
             while let self, !Task.isCancelled {
                 try? await Task.sleep(nanoseconds: 1_000_000_000)
-                guard let self, self.isRunning, !Task.isCancelled else { return }
+                guard self.isRunning, !Task.isCancelled else { return }
                 self.elapsedSeconds += 1
             }
         }

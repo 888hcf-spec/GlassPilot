@@ -179,6 +179,7 @@ struct RichTextView: View {
     }
 
     private struct Segment: Identifiable {
+        let id = UUID()
         var offset: Int
         var text: String
         var isCode: Bool

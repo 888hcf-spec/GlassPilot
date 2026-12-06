@@ -4,6 +4,13 @@ import AVFoundation
 import PhotosUI
 import UniformTypeIdentifiers
 
+// 相册选择范围（自有枚举，调用处用字面量推断）
+private enum PhotoPickKind {
+    case images
+    case videos
+    case any
+}
+
 // MARK: - Chat exchange (one user message + agent reply, session-local)
 
 struct ChatExchange: Identifiable {
@@ -48,7 +55,7 @@ struct ChatView: View {
     @State private var showNewChatNotice = false
     @State private var selectedRecord: TaskRecord?
     @State private var attachments: [PendingAttachment] = []
-    @State private var photoFilter: PhotosPickerFilter = .images
+    @State private var photoPickKind: PhotoPickKind = .images
     @State private var showPhotosPicker = false
     @State private var photoItem: PhotosPickerItem?
     @State private var showFileImporter = false
@@ -133,7 +140,7 @@ struct ChatView: View {
         .sheet(item: $selectedRecord) { record in
             HistoryDetailView(record: record)
         }
-        .photosPicker(isPresented: $showPhotosPicker, selection: $photoItem, matching: photoFilter)
+        .photosPicker(isPresented: $showPhotosPicker, selection: $photoItem, matching: photoPickKind == .videos ? .videos : photoPickKind == .images ? .images : .any(of: [.images, .videos]))
         .fileImporter(isPresented: $showFileImporter, allowedContentTypes: [.item], allowsMultipleSelection: fileImporterMultiple) { result in
             if case .success(let urls) = result {
                 for url in urls {
@@ -152,9 +159,9 @@ struct ChatView: View {
         } message: {
             Text(voiceError ?? "")
         }
-        .onChange(of: photoItem) { _, item in
+        .onChange(of: photoItem) { item in
             guard let item else { return }
-            let kind: PendingAttachment.Kind = photoFilter == .videos ? .video : .image
+            let kind: PendingAttachment.Kind = photoPickKind == .videos ? .video : .image
             let prefix = kind == .video ? "视频" : "图片"
             Task {
                 _ = try? await item.loadTransferable(type: Data.self)
@@ -657,7 +664,7 @@ struct ChatView: View {
                 Menu {
                     Button("添加图片") { pickPhoto(.images) }
                     Button("添加视频") { pickPhoto(.videos) }
-                    Button("从相册选择") { pickPhoto(.any(of: [.images, .videos])) }
+                    Button("从相册选择") { pickPhoto(.any) }
                     Button("添加文件") { pickFile(multiple: true) }
                     Button("从系统文件中选择") { pickFile(multiple: false) }
                 } label: {
@@ -776,8 +783,8 @@ struct ChatView: View {
 
     // MARK: - Attachments
 
-    private func pickPhoto(_ filter: PhotosPickerFilter) {
-        photoFilter = filter
+    private func pickPhoto(_ kind: PhotoPickKind) {
+        photoPickKind = kind
         showPhotosPicker = true
     }
 

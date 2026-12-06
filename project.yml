@@ -1,0 +1,45 @@
+name: GlassPilot
+options:
+  bundleIdPrefix: com.glasspilot
+  deploymentTarget:
+    iOS: "18.0"
+targets:
+  GlassPilot:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+    dependencies:
+      - target: GlassPilotWidget
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.glasspilot.agent
+        MARKETING_VERSION: 1.0.0
+        CURRENT_PROJECT_VERSION: 1
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        IPHONEOS_DEPLOYMENT_TARGET: "18.0"
+        INFOPLIST_FILE: Sources/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGNING_ALLOWED: "NO"
+        SWIFT_TREAT_WARNINGS_AS_ERRORS: "NO"
+  GlassPilotWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: WidgetExtension
+      - path: Sources/LiveActivityAttributes.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.glasspilot.agent.GlassPilotWidget
+        MARKETING_VERSION: 1.0.0
+        CURRENT_PROJECT_VERSION: 1
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        IPHONEOS_DEPLOYMENT_TARGET: "18.0"
+        INFOPLIST_FILE: WidgetExtension/Info.plist
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGNING_ALLOWED: "NO"
+        SWIFT_TREAT_WARNINGS_AS_ERRORS: "NO"

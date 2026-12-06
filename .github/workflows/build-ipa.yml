@@ -1,0 +1,67 @@
+name: Build unsigned IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'Sources/**'
+      - 'WidgetExtension/**'
+      - 'project.yml'
+      - '.github/workflows/build-ipa.yml'
+
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select newest Xcode 26
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$XCODE" ]; then sudo xcode-select -s "$XCODE/Contents/Developer"; fi
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build (unsigned, generic iOS device)
+        run: |
+          xcodebuild build \
+            -project GlassPilot.xcodeproj \
+            -scheme GlassPilot \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Package unsigned IPA
+        run: |
+          APP_PATH=$(find build/DerivedData/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' | head -n 1)
+          echo "App: $APP_PATH"
+          ls -la "$APP_PATH"
+          rm -rf build/Payload
+          mkdir -p build/Payload
+          ditto "$APP_PATH" build/Payload/GlassPilot.app
+          (cd build && zip -qr GlassPilot-unsigned.ipa Payload)
+          ls -lh build/GlassPilot-unsigned.ipa
+          shasum -a 256 build/GlassPilot-unsigned.ipa | tee build/GlassPilot-unsigned.ipa.sha256
+
+      - name: Verify IPA structure
+        run: |
+          unzip -l build/GlassPilot-unsigned.ipa | head -20
+          unzip -p build/GlassPilot-unsigned.ipa Payload/GlassPilot.app/Info.plist | plutil -p - | grep -E 'CFBundleIdentifier|CFBundleShortVersionString|MinimumOSVersion' || true
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: glasspilot-unsigned-ipa
+          path: |
+            build/GlassPilot-unsigned.ipa
+            build/GlassPilot-unsigned.ipa.sha256
+          retention-days: 30

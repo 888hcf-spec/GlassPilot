@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.0.1 — 2026-12-06
+
+只改打包，不改功能。
+
+- 去掉构建里的 Widget Extension（Live Activity 扩展）：v1.0.0 的 IPA 里嵌了一个 GlassPilotWidget.appex，全能签导入时浅层扫描找不到可用的主包（Payload/*.app/Info.plist），导入失败；去掉扩展后 IPA 恢复成单个主包，和已验证可导入的 GlassMind 结构一致。Live Activity 相关代码仍在 App 内（调用失败时静默跳过），锁屏实时活动暂不可用，等扩展恢复后再开。
+- 版本号 1.0.1（build 2），其余与 v1.0.0 相同。
+
 ## v1.0.0 — 2026-12-06
 
 首个正式版本。

@@ -25,7 +25,7 @@ struct SettingsView: View {
                     VStack(alignment: .leading) {
                         Text("GlassPilot")
                             .font(.headline)
-                        Text("版本 1.0.0（build 1）")
+                        Text("版本 1.0.2（build 3）")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -41,6 +41,21 @@ struct SettingsView: View {
                     showAbout = true
                 }
                 Link("GitHub 项目地址", destination: URL(string: "https://github.com/888hcf-spec/glasspilot")!)
+            }
+            Section("模型管理") {
+                NavigationLink {
+                    ProvidersView()
+                } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("API 与模型")
+                        Text(providerStore.defaultConfig == nil ? "尚未配置模型" : "默认：\(providerStore.defaultConfig!.model)")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                Text("支持 DeepSeek / OpenAI / Gemini / Claude 与 OpenAI 兼容接口；Key 只存本机 Keychain。")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
             Section("权限管理") {
                 Toggle("高风险操作需要 Face ID / 密码确认", isOn: $requireBiometrics)

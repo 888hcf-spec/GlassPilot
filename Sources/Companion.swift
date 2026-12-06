@@ -37,6 +37,8 @@ enum CompanionState: String, Equatable {
 }
 
 // MARK: - Companion view
+// Pio 放在正圆玻璃容器里：外层是固定 size 的正方形 frame + 圆形玻璃，
+// 球体图片按 0.8*size 完整显示在圆内，不裁切。动画全部 SwiftUI 实现。
 
 struct CompanionView: View {
     var state: CompanionState
@@ -50,24 +52,34 @@ struct CompanionView: View {
     @State private var bubbleTask: Task<Void, Never>?
     @State private var blinkTask: Task<Void, Never>?
 
+    /// 圆内球体的直径（留出边缘给光环和呼吸缩放）。
+    private var ballSize: CGFloat { size * 0.8 }
+
     var body: some View {
         VStack(spacing: 4) {
             ZStack {
+                // 正圆玻璃容器（正方形 frame + 圆形玻璃 = 正圆）
+                Color.clear
                 // 玻璃球本体（图片：球体 + 腮红 + 飞行员光环）
-                Image("Companion")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: size, height: size)
-                // 眼睛（SwiftUI 画：才能眨眼、转动、看向）
-                GeometryReader { geo in
-                    HStack(spacing: geo.size.width * 0.10) {
-                        eye
-                        eye
+                ZStack {
+                    Image("Companion")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: ballSize, height: ballSize)
+                    // 眼睛（SwiftUI 画：才能眨眼、转动、看向）
+                    GeometryReader { geo in
+                        HStack(spacing: geo.size.width * 0.10) {
+                            eye
+                            eye
+                        }
+                        .position(x: geo.size.width * 0.5, y: geo.size.height * eyeY)
                     }
-                    .position(x: geo.size.width * 0.5, y: geo.size.height * eyeY)
                 }
+                .frame(width: ballSize, height: ballSize)
             }
             .frame(width: size, height: size)
+            .aspectRatio(1, contentMode: .fit)
+            .liquidGlassCircle()
             .scaleEffect(breathingScale)
             .rotationEffect(.degrees(tiltDegrees))
             .offset(y: bounce ? -10 : 0)
@@ -110,7 +122,7 @@ struct CompanionView: View {
     private var eye: some View {
         Capsule()
             .fill(Color.primary)
-            .frame(width: size * 0.075, height: size * 0.11)
+            .frame(width: ballSize * 0.075, height: ballSize * 0.11)
             .scaleEffect(x: 1, y: blinking ? 0.12 : 1.0)
             .offset(x: eyeLookX)
             .animation(.easeInOut(duration: 0.12), value: blinking)
@@ -123,7 +135,7 @@ struct CompanionView: View {
     private var eyeLookX: CGFloat {
         switch state {
         case .thinking, .planning:
-            return size * 0.02
+            return ballSize * 0.02
         default:
             return 0
         }
@@ -207,13 +219,19 @@ struct CompanionView: View {
 // MARK: - Status capsule (under the companion)
 
 /// 吉祥物正下方的小胶囊：文字随真实任务状态变，半透明玻璃，切换带过渡动画，宽度随文字自适应。
+/// 同一时间只显示一个状态；有图标时显示图标，否则忙时显示转圈、闲时显示绿点。
 struct StatusCapsule: View {
     var text: String
+    var icon: String? = nil
     var isBusy: Bool = true
 
     var body: some View {
         HStack(spacing: 6) {
-            if isBusy {
+            if let icon {
+                Image(systemName: icon)
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(GlassAccent.blue)
+            } else if isBusy {
                 ProgressView()
                     .controlSize(.mini)
             } else {

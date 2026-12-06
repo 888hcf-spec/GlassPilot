@@ -215,7 +215,8 @@ final class AgentEngine: ObservableObject {
             log("收到新指令，先停下手头操作。之前做到第 \(completedStepCount) 步，已保存。", kind: .system)
         }
         // 新指令作为延续：旧任务已压入历史，新任务用新记录、步骤清零，上下文摘要交给模型
-        let contextSummary = steps.isEmpty ? "" : "（上一个任务做到：\(steps.filter { $0.status == .done }.map(\.summary).joined(separator: "；")）。）"
+        let doneSummaries = steps.filter { $0.status == .done }.map(\.summary).joined(separator: "；")
+        let contextSummary = steps.isEmpty ? "" : "（上一个任务做到：\(doneSummaries)。）"
         let newRecord = AgentTaskRecord(
             title: String(trimmed.prefix(30)),
             instruction: trimmed,
@@ -430,7 +431,8 @@ final class AgentEngine: ObservableObject {
         lastSourceXML = xml
         currentAppName = parseFrontApp(from: xml) ?? currentAppName
         let summary = summarizeScreen(xml: xml)
-        log("已识别当前屏幕\(currentAppName.isEmpty ? "" : "（\(currentAppName)）")", kind: .result)
+        let appSuffix = currentAppName.isEmpty ? "" : "（\(currentAppName)）"
+        log("已识别当前屏幕\(appSuffix)", kind: .result)
         return summary
     }
 

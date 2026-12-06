@@ -221,53 +221,5 @@ struct ApprovalRequest: Identifiable, Equatable {
 }
 
 // MARK: - Device
-
-/// 设备控制通道状态。任何一环缺失都会明确报出来，不伪装就绪。
-enum DeviceState: Equatable {
-    case unknown
-    case notPaired
-    case trustNeeded
-    case developerModeNeeded
-    case ddiUnverified
-    case vpnOff
-    case vpnWrongIP
-    case wdaUnreachable
-    case ready
-
-    var title: String {
-        switch self {
-        case .unknown: return "状态未知"
-        case .notPaired: return "未配对"
-        case .trustNeeded: return "需要信任电脑"
-        case .developerModeNeeded: return "需要开启开发者模式"
-        case .ddiUnverified: return "开发者磁盘镜像未验证"
-        case .vpnOff: return "LocalDevVPN 未连接"
-        case .vpnWrongIP: return "LocalDevVPN 配置错误"
-        case .wdaUnreachable: return "设备控制通道不通"
-        case .ready: return "已就绪"
-        }
-    }
-
-    var guide: String {
-        switch self {
-        case .unknown:
-            return "点“一键检测”查看每一步的状态。"
-        case .notPaired:
-            return "首次配对需要在受信任的电脑上做一次 host 配对（见安装说明），配对信息存入本机 Keychain 后不再需要电脑。"
-        case .trustNeeded:
-            return "把 iPhone 连到受信任的电脑，解锁并点“信任”，再做一次 host 配对。"
-        case .developerModeNeeded:
-            return "在设置 → 隐私与安全性里打开“开发者模式”，手机会重启一次。"
-        case .ddiUnverified:
-            return "开发者磁盘镜像（DDI）未验证：它来自 Xcode 或第三方镜像，iOS 27 重启后保留。控制通道没有应答前，这里只报“未验证”，不假装已挂载。"
-        case .vpnOff:
-            return "打开 LocalDevVPN 并点 Connect。Tunnel IP 须为 10.7.0.2/30，Device IP 须为 10.7.0.1/32。"
-        case .vpnWrongIP:
-            return "LocalDevVPN 的 Tunnel IP 不对：改成 10.7.0.2/30（默认的 10.7.0.1.1/32 收不到手机的应答），Device IP 保持 10.7.0.1/32，然后重新 Connect。"
-        case .wdaUnreachable:
-            return "WDA 控制服务没有应答：确认 helper 已安装并运行、DDI 已挂载、VPN 已连接，再点一次检测。"
-        case .ready:
-            return "控制通道已通：可以截图、读屏、点按、滑动、输入、启动应用。"
-        }
-    }
-}
+// 设备控制通道状态见 DeviceConnectionManager.ConnectionState（显式状态机）。
+// 旧的 DeviceState / DeviceStateEvaluator 已在 v1.0.2 由连接管理器替代删除。

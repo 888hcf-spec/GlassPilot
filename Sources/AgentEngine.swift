@@ -72,31 +72,32 @@ final class AgentEngine: ObservableObject {
     var completedStepCount: Int { steps.filter { $0.status == .done }.count }
     var totalStepCount: Int { max(steps.count, totalPlannedSteps) }
 
-    /// 状态胶囊文字：随真实任务状态变。
+    /// 状态胶囊文字：随真实任务状态变。正在分析/正在规划按是否已有步骤区分；
+    /// 正在思考/正在生成内容按是不是第一轮模型调用区分；执行中显示真实的当前动作。
     var statusText: String {
         switch phase {
         case .idle:
             return "准备好了"
         case .listening:
-            return "正在聆听…"
+            return "正在聆听"
         case .thinking:
-            return "正在思考…"
+            return steps.isEmpty ? "正在思考" : "正在生成内容"
         case .planning:
-            return "正在规划执行步骤…"
+            return steps.isEmpty ? "正在分析" : "正在规划"
+        case .replying:
+            return "正在回复"
         case .executing:
-            return currentActionText.isEmpty ? "正在执行操作…" : currentActionText
+            return currentActionText.isEmpty ? "正在执行任务" : currentActionText
         case .awaitingApproval:
-            return "正在等待你的授权…"
+            return "正在等待授权"
         case .paused:
-            return "任务已暂停"
+            return "正在暂停"
         case .finished:
-            return "任务执行成功"
+            return "已完成"
         case .failed:
-            return "任务执行失败"
+            return "执行失败"
         case .stopped:
             return "任务已停止"
-        case .replying:
-            return "正在生成回复…"
         }
     }
 
@@ -273,9 +274,11 @@ final class AgentEngine: ObservableObject {
                 if let usage {
                     log("本轮用量：\(usage.totalTokens) tokens", kind: .system)
                 }
-                // 模型说的话先记下来
+                // 模型说的话先记下来（模型真的回话了，状态进入“正在回复”）
                 if !text.isEmpty {
                     messages.append(ChatMessage(role: .assistant, content: text))
+                    setPhase(.replying)
+                    setCompanion(.replying)
                 }
                 if toolCalls.isEmpty {
                     // 没有工具调用：模型直接回答完毕

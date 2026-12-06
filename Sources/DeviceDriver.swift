@@ -361,20 +361,5 @@ enum LocalDevVPNChecker {
 }
 
 // MARK: - Device state evaluation
-
-/// 综合判断设备状态：VPN → WDA 通道 → DDI 推断。DDI 只能由通道真实应答推断，绝不凭空宣称。
-enum DeviceStateEvaluator {
-    static func evaluate(vpn: VPNCheckResult, wdaReachable: Bool, paired: Bool) -> DeviceState {
-        if !paired { return .notPaired }
-        switch vpn {
-        case .off:
-            return .vpnOff
-        case .wrongTunnelIP:
-            return .vpnWrongIP
-        case .ready:
-            break
-        }
-        if !wdaReachable { return .wdaUnreachable }
-        return .ready
-    }
-}
+// v1.0.2：综合判断已移到 DeviceConnectionManager（显式状态机，含重试与前后台重验）。
+// 旧的 DeviceStateEvaluator 已删除，避免两套状态模型并存。
